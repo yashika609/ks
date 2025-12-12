@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BeeHive Pro - Smart Beehive Monitoring</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary: #3d5a0b;
+            --secondary: #1a2a05;
+            --accent: #ffd700;
+            --light: #a3c9a8;
+            --danger: #f44336;
+            --warning: #ff9800;
+            --success: #4caf50;
+            --white: #ffffff;
+            --dark: #000000;
+            --card-bg: rgba(255, 255, 255, 0.1);
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%);
+            color: var(--white);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* Header */
+        header {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logo-icon {
+            font-size: 2rem;
+        }
+        
+        .logo-text {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--accent);
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 30px;
+        }
+        
+        nav a {
+            color: var(--white);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+        
+        nav a:hover {
+            color: var(--accent);
+        }
+        
+        /* Hero Section */
+        .hero {
+            padding: 100px 0;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('https://images.unsplash.com/photo-1543286386-713bdd548da4?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') center/cover;
+            opacity: 0.2;
+            z-index: -1;
+        }
+        
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            color: var(--accent);
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        .hero p {
+            font-size: 1.3rem;
+            max-width: 800px;
+            margin: 0 auto 30px;
+            color: var(--light);
+        }
+        
+        .cta-button {
+            display: inline-block;
+            background: var(--accent);
+            color: var(--dark);
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-weight: bold;
+            text-decoration: none;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(255, 215, 0, 0.3);
+        }
+        
+        /* Section Styling */
+        section {
+            padding: 80px 0;
+        }
+        
+        .section-title {
+            font-size: 2.5rem;
+            text-align: center;
+            margin-bottom: 50px;
+            color: var(--accent);
+        }
+        
+        /* Dashboard Section */
+        .dashboard {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 50px 0;
+        }
+        
+        .dashboard-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        
+        .metric-card {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .metric-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .metric-title {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: var(--light);
+        }
+        
+        .metric-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .metric-unit {
+            font-size: 1rem;
+            color: var(--light);
+        }
+        
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-left: 10px;
+        }
+        
+        .status-normal {
+            background-color: var(--success);
+            box-shadow: 0 0 8px var(--success);
+        }
+        
+        .status-warning {
+            background-color: var(--warning);
+            box-shadow: 0 0 8px var(--warning);
+        }
+        
+        .status-danger {
+            background-color: var(--danger);
+            box-shadow: 0 0 8px var(--danger);
+        }
+        
+        .chart-container {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 20px;
+            height: 300px;
+            position: relative;
+            margin-top: 20px;
+        }
+        
+        .chart-title {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: var(--accent);
+            text-align: center;
+        }
+        
+        /* About Section */
+        .about-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 50px;
+            align-items: center;
+        }
+        
+        .about-text {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 30px;
+            border-radius: 15px;
+            border-left: 5px solid var(--accent);
+        }
+        
+        .about-text h3 {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            color: var(--light);
+        }
+        
+        .about-text p {
+            margin-bottom: 15px;
+            color: var(--light);
+        }
+        
+        .about-image {
+            position: relative;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+        
+        .about-image img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        
+        /* Features Section */
+        .features {
+            background: rgba(0, 0, 0, 0.2);
+        }
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+        
+        .feature-card {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            color: var(--accent);
+        }
+        
+        .feature-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: var(--light);
+        }
+        
+        /* Team Section */
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+        }
+        
+        .team-member {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            transition: transform 0.3s;
+        }
+        
+        .team-member:hover {
+            transform: translateY(-5px);
+        }
+        
+        .member-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            overflow: hidden;
+            border: 3px solid var(--accent);
+        }
+        
+        .member-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .member-name {
+            font-size: 1.3rem;
+            margin-bottom: 5px;
+            color: var(--light);
+        }
+        
+        .member-role {
+            color: var(--accent);
+            margin-bottom: 15px;
+        }
+        
+        /* Gallery Section */
+        .gallery {
+            background: rgba(0, 0, 0, 0.2);
+        }
+        
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .gallery-item {
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s;
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .gallery-item:hover {
+            transform: scale(1.03);
+        }
+        
+        .gallery-item img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            display: block;
+        }
+        
+        .gallery-caption {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 10px;
+            font-size: 0.9rem;
+            text-align: center;
+            transform: translateY(100%);
+            transition: transform 0.3s;
+        }
+        
+        .gallery-item:hover .gallery-caption {
+            transform: translateY(0);
+        }
+        
+        /* Lightbox */
+        .lightbox {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .lightbox.active {
+            display: flex;
+        }
+        
+        .lightbox-content {
+            max-width: 90%;
+            max-height: 90%;
+            position: relative;
+        }
+        
+        .lightbox-content img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 10px;
+        }
+        
+        .lightbox-close {
+            position: absolute;
+            top: -40px;
+            right: 0;
+            font-size: 2rem;
+            color: var(--white);
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        
+        .lightbox-close:hover {
+            color: var(--accent);
+        }
+        
+        .lightbox-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 2rem;
+            color: var(--white);
+            cursor: pointer;
+            transition: color 0.3s;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 10px 15px;
+            border-radius: 50%;
+        }
+        
+        .lightbox-nav:hover {
+            color: var(--accent);
+        }
+        
+        .lightbox-prev {
+            left: -50px;
+        }
+        
+        .lightbox-next {
+            right: -50px;
+        }
+        
+        /* Tech Specs Section */
+        .specs-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 50px;
+        }
+        
+        .specs-list {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 30px;
+            border-radius: 15px;
+        }
+        
+        .specs-list h3 {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            color: var(--light);
+        }
+        
+        .specs-list ul {
+            list-style: none;
+        }
+        
+        .specs-list li {
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+        }
+        
+        .specs-list li:last-child {
+            border-bottom: none;
+        }
+        
+        .spec-icon {
+            margin-right: 15px;
+            color: var(--accent);
+        }
+        
+        .circuit-diagram {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+        }
+        
+        .circuit-diagram h3 {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            color: var(--light);
+        }
+        
+        .circuit-diagram img {
+            max-width: 100%;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+        }
+        
+        /* Contact Section */
+        .contact-form {
+            max-width: 700px;
+            margin: 0 auto;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            border-radius: 15px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--light);
+        }
+        
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--white);
+            font-family: inherit;
+        }
+        
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(255, 215, 0, 0.2);
+        }
+        
+        .submit-btn {
+            background: var(--accent);
+            color: var(--dark);
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            width: 100%;
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(255, 215, 0, 0.3);
+        }
+        
+        /* Footer */
+        footer {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 40px 0;
+            text-align: center;
+        }
+        
+        .footer-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .social-links {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .social-links a {
+            color: var(--white);
+            font-size: 1.5rem;
+            transition: color 0.3s;
+        }
+        
+        .social-links a:hover {
+            color: var(--accent);
+        }
+        
+        /* Responsive */
+        @media (max-width: 992px) {
+            .about-content,
+            .specs-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .hero h1 {
+                font-size: 2.8rem;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            nav ul {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .hero h1 {
+                font-size: 2.2rem;
+            }
+            
+            .hero p {
+                font-size: 1.1rem;
+            }
+            
+            .section-title {
+                font-size: 2rem;
+            }
+            
+            .lightbox-nav {
+                display: none;
+            }
+        }
+        
+        /* Chart Styles */
+        #historicalChart {
+            width: 100%;
+            height: 220px;
+        }
+        
+        /* Alert Banner */
+        .alert-banner {
+            background: var(--warning);
+            color: var(--dark);
+            padding: 10px 20px;
+            text-align: center;
+            font-weight: bold;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 101;
+            transform: translateY(-100%);
+            transition: transform 0.3s ease;
+        }
+        
+        .alert-banner.show {
+            transform: translateY(0);
+        }
+        
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--accent);
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Alert Banner -->
+    <div class="alert-banner" id="alertBanner">
+        <span id="alertMessage">Alert: Temperature is outside normal range!</span>
+    </div>
+
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon">🐝</div>
+                    <div class="logo-text">BeeHive Pro</div>
+                </div>
+                <nav>
+                    <ul>
+                        <li><a href="#home">Home</a></li>
+                        <li><a href="#dashboard">Dashboard</a></li>
+                        <li><a href="#about">About</a></li>
+                        <li><a href="#features">Features</a></li>
+                        <li><a href="#team">Team</a></li>
+                        <li><a href="#gallery">Gallery</a></li>
+                        <li><a href="#specs">Tech Specs</a></li>
+                        <li><a href="#contact">Contact</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <div class="container">
+            <h1>Smart Beehive Monitoring System</h1>
+            <p>An innovative IoT solution for real-time monitoring of beehive health, temperature, humidity, and activity levels to prevent colony collapse.</p>
+            <a href="#dashboard" class="cta-button">View Live Dashboard</a>
+        </div>
+    </section>
+
+    <!-- Dashboard Section -->
+    <section id="dashboard" class="dashboard">
+        <div class="container">
+            <h2 class="section-title">Live Hive Monitoring Dashboard</h2>
+            <div class="dashboard-container">
+                <div class="metric-card">
+                    <h3 class="metric-title">Temperature</h3>
+                    <div class="metric-value" id="temp-value">--</div>
+                    <div class="metric-unit">°C <span id="temp-status" class="status-indicator"></span></div>
+                </div>
+                
+                <div class="metric-card">
+                    <h3 class="metric-title">Humidity</h3>
+                    <div class="metric-value" id="humidity-value">--</div>
+                    <div class="metric-unit">% <span id="humidity-status" class="status-indicator"></span></div>
+                </div>
+                
+                <div class="metric-card">
+                    <h3 class="metric-title">Activity Level</h3>
+                    <div class="metric-value" id="activity-value">--</div>
+                    <div class="metric-unit">bees/min <span id="activity-status" class="status-indicator"></span></div>
+                </div>
+                
+                <div class="metric-card">
+                    <h3 class="metric-title">Hive Weight</h3>
+                    <div class="metric-value" id="weight-value">--</div>
+                    <div class="metric-unit">kg <span id="weight-status" class="status-indicator"></span></div>
+                </div>
+            </div>
+            
+            <div class="chart-container">
+                <h3 class="chart-title">Historical Data (Last 24 Hours)</h3>
+                <canvas id="historicalChart"></canvas>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="about">
+        <div class="container">
+            <h2 class="section-title">About Our Project</h2>
+            <div class="about-content">
+                <div class="about-text">
+                    <h3>Revolutionizing Beekeeping</h3>
+                    <p>Our Smart Beehive Monitor is a custom-built hardware solution designed to address the critical issue of colony collapse disorder affecting bee populations worldwide.</p>
+                    <p>Using advanced sensor technology and IoT connectivity, our system provides beekeepers with real-time data about hive conditions, enabling proactive intervention before problems become critical.</p>
+                    <p>The project combines environmental monitoring, data analytics, and alert systems to create a comprehensive hive management solution.</p>
+                </div>
+                <div class="about-image">
+                    <img src="https://images.unsplash.com/photo-1543286386-713bdd548da4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Beehive Monitoring">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="features">
+        <div class="container">
+            <h2 class="section-title">Key Features</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-thermometer-half"></i></div>
+                    <h3>Temperature Monitoring</h3>
+                    <p>Precise temperature sensors track hive conditions with alerts for dangerous fluctuations.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-tint"></i></div>
+                    <h3>Humidity Control</h3>
+                    <p>Monitors humidity levels to prevent mold growth and ensure optimal bee health.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-chart-line"></i></div>
+                    <h3>Activity Tracking</h3>
+                    <p>Motion sensors detect bee activity patterns to identify colony stress early.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-bell"></i></div>
+                    <h3>Real-time Alerts</h3>
+                    <p>Instant notifications sent to beekeepers when conditions require attention.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-chart-bar"></i></div>
+                    <h3>Data Analytics</h3>
+                    <p>Historical data visualization helps identify trends and optimize hive management.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-solar-panel"></i></div>
+                    <h3>Solar Powered</h3>
+                    <p>Sustainable energy solution with solar panels for continuous operation.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Team Section -->
+    <section id="team" class="team">
+        <div class="container">
+            <h2 class="section-title">Our Team</h2>
+            <div class="team-grid">
+                <div class="team-member">
+                    <div class="member-avatar">
+                        <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80" alt="Alex Johnson">
+                    </div>
+                    <div class="member-name">Alex Johnson</div>
+                    <div class="member-role">Hardware Engineer</div>
+                    <p>Designed the circuit architecture and sensor integration system.</p>
+                </div>
+                <div class="team-member">
+                    <div class="member-avatar">
+                        <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80" alt="Sarah Williams">
+                    </div>
+                    <div class="member-name">Sarah Williams</div>
+                    <div class="member-role">Software Developer</div>
+                    <p>Created the data processing algorithms and alert system.</p>
+                </div>
+                <div class="team-member">
+                    <div class="member-avatar">
+                        <img src="https://images.unsplash.com/photo-1557862921-37829c790f19?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80" alt="Michael Chen">
+                    </div>
+                    <div class="member-name">Michael Chen</div>
+                    <div class="member-role">Environmental Scientist</div>
+                    <p>Researched bee behavior and defined optimal environmental parameters.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Gallery Section -->
+    <section id="gallery" class="gallery">
+        <div class="container">
+            <h2 class="section-title">Project Gallery</h2>
+            <div class="gallery-grid">
+                <div class="gallery-item" data-index="0">
+                    <img src="https://images.unsplash.com/photo-1603488860976-757a1a9058c5?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Hardware Components">
+                    <div class="gallery-caption">Hardware Components</div>
+                </div>
+                <div class="gallery-item" data-index="1">
+                    <img src="https://images.unsplash.com/photo-1596495577836-d5b3427c59b3?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Circuit Board">
+                    <div class="gallery-caption">Circuit Board</div>
+                </div>
+                <div class="gallery-item" data-index="2">
+                    <img src="https://images.unsplash.com/photo-1581092918056-0c4c3acd3789?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Sensor Installation">
+                    <div class="gallery-caption">Sensor Installation</div>
+                </div>
+                <div class="gallery-item" data-index="3">
+                    <img src="https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Data Dashboard">
+                    <div class="gallery-caption">Data Dashboard</div>
+                </div>
+                <div class="gallery-item" data-index="4">
+                    <img src="https://images.unsplash.com/photo-1596495577836-d5b3427c59b3?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Testing Phase">
+                    <div class="gallery-caption">Testing Phase</div>
+                </div>
+                <div class="gallery-item" data-index="5">
+                    <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Final Prototype">
+                    <div class="gallery-caption">Final Prototype</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tech Specs Section -->
+    <section id="specs" class="specs">
+        <div class="container">
+            <h2 class="section-title">Technical Specifications</h2>
+            <div class="specs-content">
+                <div class="specs-list">
+                    <h3>Components Used</h3>
+                    <ul>
+                        <li><span class="spec-icon"><i class="fas fa-microchip"></i></span> Raspberry Pi 4 Model B</li>
+                        <li><span class="spec-icon"><i class="fas fa-thermometer-half"></i></span> DHT22 Temperature & Humidity Sensor</li>
+                        <li><span class="spec-icon"><i class="fas fa-walking"></i></span> HC-SR501 PIR Motion Sensor</li>
+                        <li><span class="spec-icon"><i class="fas fa-solar-panel"></i></span> 10W Solar Panel with Battery</li>
+                        <li><span class="spec-icon"><i class="fas fa-wifi"></i></span> ESP8266 WiFi Module</li>
+                        <li><span class="spec-icon"><i class="fas fa-lightbulb"></i></span> LED Status Indicators</li>
+                        <li><span class="spec-icon"><i class="fas fa-volume-up"></i></span> Piezo Buzzer for Alerts</li>
+                        <li><span class="spec-icon"><i class="fas fa-tv"></i></span> 16x2 LCD Display</li>
+                    </ul>
+                </div>
+                <div class="circuit-diagram">
+                    <h3>Circuit Diagram</h3>
+                    <img src="https://images.unsplash.com/photo-1596495577836-d5b3427c59b3?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Circuit Diagram">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="contact">
+        <div class="container">
+            <h2 class="section-title">Contact Us</h2>
+            <div class="contact-form">
+                <form id="contactForm">
+                    <div class="form-group">
+                        <label for="name">Name</label>
+                        <input type="text" id="name" name="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" name="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="message">Message</label>
+                        <textarea id="message" name="message" rows="5" required></textarea>
+                    </div>
+                    <button type="submit" class="submit-btn">Send Message</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="logo">
+                    <div class="logo-icon">🐝</div>
+                    <div class="logo-text">BeeHive Pro</div>
+                </div>
+                <div class="social-links">
+                    <a href="#"><i class="fas fa-envelope"></i></a>
+                    <a href="#"><i class="fas fa-mobile-alt"></i></a>
+                    <a href="#"><i class="fab fa-linkedin"></i></a>
+                    <a href="#"><i class="fas fa-globe"></i></a>
+                </div>
+                <p>&copy; 2023 BeeHive Pro. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Lightbox -->
+    <div class="lightbox" id="lightbox">
+        <div class="lightbox-content">
+            <span class="lightbox-close" id="lightboxClose">&times;</span>
+            <span class="lightbox-nav lightbox-prev" id="lightboxPrev">&#10094;</span>
+            <span class="lightbox-nav lightbox-next" id="lightboxNext">&#10095;</span>
+            <img id="lightboxImage" src="" alt="">
+        </div>
+    </div>
+
+    <script>
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('nav a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    window.scrollTo({
+                        top: target.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+
+        // Form submission handler
+        document.getElementById('contactForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Get form values
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const message = document.getElementById('message').value;
+            
+            // Simple validation
+            if (name && email && message) {
+                // Show loading state
+                const submitBtn = this.querySelector('.submit-btn');
+                const originalText = submitBtn.textContent;
+                submitBtn.innerHTML = '<span class="loading"></span> Sending...';
+                submitBtn.disabled = true;
+                
+                // Simulate API call
+                setTimeout(() => {
+                    // Create success message
+                    const successMessage = document.createElement('div');
+                    successMessage.style.background = 'var(--success)';
+                    successMessage.style.color = 'white';
+                    successMessage.style.padding = '15px';
+                    successMessage.style.borderRadius = '8px';
+                    successMessage.style.marginTop = '20px';
+                    successMessage.style.textAlign = 'center';
+                    successMessage.textContent = 'Thank you for your message! We will get back to you soon.';
+                    
+                    // Add to form
+                    this.appendChild(successMessage);
+                    
+                    // Reset form
+                    this.reset();
+                    
+                    // Reset button
+                    submitBtn.textContent = originalText;
+                    submitBtn.disabled = false;
+                    
+                    // Remove message after 5 seconds
+                    setTimeout(() => {
+                        successMessage.remove();
+                    }, 5000);
+                }, 1500);
+            }
+        });
+
+        // Add animation on scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -100px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        // Observe all sections
+        document.querySelectorAll('section').forEach(section => {
+            section.style.opacity = '0';
+            section.style.transform = 'translateY(20px)';
+            section.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+            observer.observe(section);
+        });
+
+        // Dashboard functionality
+        const thresholds = {
+            temp: { min: 30, max: 35 },
+            humidity: { min: 50, max: 70 },
+            activity: { min: 20 },
+            weight: { min: 25, max: 35 }
+        };
+        
+        // Alert system
+        const alertBanner = document.getElementById('alertBanner');
+        const alertMessage = document.getElementById('alertMessage');
+        let alertTimeout;
+        
+        function showAlert(message, type = 'warning') {
+            alertMessage.textContent = message;
+            alertBanner.style.background = type === 'warning' ? 'var(--warning)' : 'var(--danger)';
+            alertBanner.classList.add('show');
+            
+            // Clear any existing timeout
+            if (alertTimeout) clearTimeout(alertTimeout);
+            
+            // Auto-hide after 5 seconds
+            alertTimeout = setTimeout(() => {
+                alertBanner.classList.remove('show');
+            }, 5000);
+        }
+        
+        // Initialize chart
+        const ctx = document.getElementById('historicalChart').getContext('2d');
+        const chart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: Array.from({length: 24}, (_, i) => `${i}:00`),
+                datasets: [
+                    {
+                        label: 'Temperature (°C)',
+                        data: Array(24).fill(0),
+                        borderColor: '#ff6b6b',
+                        backgroundColor: 'rgba(255, 107, 107, 0.1)',
+                        tension: 0.4
+                    },
+                    {
+                        label: 'Humidity (%)',
+                        data: Array(24).fill(0),
+                        borderColor: '#4d96ff',
+                        backgroundColor: 'rgba(77, 150, 255, 0.1)',
+                        tension: 0.4
+                    },
+                    {
+                        label: 'Activity (bees/min)',
+                        data: Array(24).fill(0),
+                        borderColor: '#6bcb77',
+                        backgroundColor: 'rgba(107, 203, 119, 0.1)',
+                        tension: 0.4,
+                        yAxisID: 'y1'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: '#fff'
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)'
+                        },
+                        ticks: {
+                            color: '#a3c9a8'
+                        }
+                    },
+                    y: {
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)'
+                        },
+                        ticks: {
+                            color: '#a3c9a8'
+                        }
+                    },
+                    y1: {
+                        position: 'right',
+                        grid: {
+                            drawOnChartArea: false
+                        },
+                        ticks: {
+                            color: '#a3c9a8'
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Generate random sensor data with occasional anomalies
+        function generateSensorData() {
+            // 10% chance of generating an anomaly
+            const hasAnomaly = Math.random() < 0.1;
+            
+            return {
+                temp: hasAnomaly ? 
+                    (Math.random() < 0.5 ? Math.floor(Math.random() * 10) + 20 : Math.floor(Math.random() * 10) + 36) : 
+                    Math.floor(Math.random() * 5) + 30, // 30-35°C normally
+                humidity: hasAnomaly ? 
+                    (Math.random() < 0.5 ? Math.floor(Math.random() * 20) + 30 : Math.floor(Math.random() * 20) + 71) : 
+                    Math.floor(Math.random() * 20) + 50, // 50-70% normally
+                activity: hasAnomaly ? 
+                    Math.floor(Math.random() * 15) + 5 : 
+                    Math.floor(Math.random() * 10) + 20, // 20-30 bees/min normally
+                weight: hasAnomaly ? 
+                    (Math.random() < 0.5 ? Math.floor(Math.random() * 10) + 20 : Math.floor(Math.random() * 10) + 36) : 
+                    Math.floor(Math.random() * 5) + 28 // 28-33 kg normally
+            };
+        }
+        
+        // Update status indicator
+        function updateStatus(element, value, min, max, metricName) {
+            element.classList.remove('status-normal', 'status-warning', 'status-danger');
+            
+            if (value >= min && value <= max) {
+                element.classList.add('status-normal');
+                return 'normal';
+            } else if ((value < min * 0.9) || (value > max * 1.1)) {
+                element.classList.add('status-danger');
+                return 'danger';
+            } else {
+                element.classList.add('status-warning');
+                return 'warning';
+            }
+        }
+        
+        // Update dashboard
+        function updateDashboard() {
+            const data = generateSensorData();
+            
+            // Update values
+            document.getElementById('temp-value').textContent = data.temp;
+            document.getElementById('humidity-value').textContent = data.humidity;
+            document.getElementById('activity-value').textContent = data.activity;
+            document.getElementById('weight-value').textContent = data.weight;
+            
+            // Update status indicators and check for alerts
+            const tempStatus = updateStatus(
+                document.getElementById('temp-status'), 
+                data.temp, 
+                thresholds.temp.min, 
+                thresholds.temp.max,
+                'temperature'
+            );
+            
+            const humidityStatus = updateStatus(
+                document.getElementById('humidity-status'), 
+                data.humidity, 
+                thresholds.humidity.min, 
+                thresholds.humidity.max,
+                'humidity'
+            );
+            
+            const activityStatus = updateStatus(
+                document.getElementById('activity-status'), 
+                data.activity, 
+                thresholds.activity.min, 
+                Infinity,
+                'activity'
+            );
+            
+            const weightStatus = updateStatus(
+                document.getElementById('weight-status'), 
+                data.weight, 
+                thresholds.weight.min, 
+                thresholds.weight.max,
+                'weight'
+            );
+            
+            // Show alerts for dangerous conditions
+            if (tempStatus === 'danger') {
+                showAlert(`Alert: Temperature is critically ${data.temp < thresholds.temp.min ? 'low' : 'high'} (${data.temp}°C)`, 'danger');
+            } else if (humidityStatus === 'danger') {
+                showAlert(`Alert: Humidity is critically ${data.humidity < thresholds.humidity.min ? 'low' : 'high'} (${data.humidity}%)`, 'danger');
+            } else if (activityStatus === 'danger') {
+                showAlert(`Alert: Bee activity is critically low (${data.activity} bees/min)`, 'danger');
+            } else if (weightStatus === 'danger') {
+                showAlert(`Alert: Hive weight is critically ${data.weight < thresholds.weight.min ? 'low' : 'high'} (${data.weight}kg)`, 'danger');
+            }
+            
+            // Update chart data
+            chart.data.datasets[0].data.shift();
+            chart.data.datasets[0].data.push(data.temp);
+            
+            chart.data.datasets[1].data.shift();
+            chart.data.datasets[1].data.push(data.humidity);
+            
+            chart.data.datasets[2].data.shift();
+            chart.data.datasets[2].data.push(data.activity);
+            
+            chart.update('none');
+        }
+        
+        // Initialize dashboard
+        updateDashboard();
+        
+        // Update every 3 seconds
+        setInterval(updateDashboard, 3000);
+
+        // Gallery Lightbox functionality
+        const galleryItems = document.querySelectorAll('.gallery-item');
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImage = document.getElementById('lightboxImage');
+        const lightboxClose = document.getElementById('lightboxClose');
+        const lightboxPrev = document.getElementById('lightboxPrev');
+        const lightboxNext = document.getElementById('lightboxNext');
+        
+        let currentImageIndex = 0;
+        
+        // Gallery images array
+        const galleryImages = [
+            'https://images.unsplash.com/photo-1603488860976-757a1a9058c5?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80',
+            'https://images.unsplash.com/photo-1596495577836-d5b3427c59b3?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80',
+            'https://images.unsplash.com/photo-1581092918056-0c4c3acd3789?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80',
+            'https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80',
+            'https://images.unsplash.com/photo-1596495577836-d5b3427c59b3?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80',
+            'https://images.unsplash.com/photo-1518770660439-4636190af475?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80'
+        ];
+        
+        // Open lightbox
+        galleryItems.forEach(item => {
+            item.addEventListener('click', () => {
+                currentImageIndex = parseInt(item.dataset.index);
+                lightboxImage.src = galleryImages[currentImageIndex];
+                lightbox.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            });
+        });
+        
+        // Close lightbox
+        lightboxClose.addEventListener('click', closeLightbox);
+        lightbox.addEventListener('click', (e) => {
+            if (e.target === lightbox) {
+                closeLightbox();
+            }
+        });
+        
+        function closeLightbox() {
+            lightbox.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+        
+        // Navigate lightbox
+        lightboxPrev.addEventListener('click', () => {
+            currentImageIndex = (currentImageIndex - 1 + galleryImages.length) % galleryImages.length;
+            lightboxImage.src = galleryImages[currentImageIndex];
+        });
+        
+        lightboxNext.addEventListener('click', () => {
+            currentImageIndex = (currentImageIndex + 1) % galleryImages.length;
+            lightboxImage.src = galleryImages[currentImageIndex];
+        });
+        
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (lightbox.classList.contains('active')) {
+                if (e.key === 'Escape') {
+                    closeLightbox();
+                } else if (e.key === 'ArrowLeft') {
+                     lightboxPrev.click();
+                } else if (e.key === 'ArrowRight') {
+                    lightboxNext.click();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
